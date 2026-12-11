@@ -1,0 +1,2241 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#14121D" />
+  <title>SI-HIBAH | Sistem Arsip Digital Bantuan Hibah Keagamaan</title>
+
+  <!-- PWA Manifest via Data URI -->
+  <link rel="manifest" href='data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22SI-HIBAH%20Arsip%20Bantuan%20Hibah%22%2C%22short_name%22%3A%22SI-HIBAH%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%2314121D%22%2C%22theme_color%22%3A%22%2314121D%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%3Butf8%2C%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20512%20512%27%3E%3Crect%20width%3D%27512%27%20height%3D%27512%27%20rx%3D%27110%27%20fill%3D%27%231F1C2E%27%2F%3E%3Cpath%20d%3D%27M140%20180h232v180H140z%27%20fill%3D%27none%27%20stroke%3D%27%23A855F7%27%20stroke-width%3D%2728%27%20rx%3D%2724%27%2F%3E%3Cpath%20d%3D%27M180%20130h152v50H180z%27%20fill%3D%27%23F59E0B%27%2F%3E%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%27%7D%5D%7D' />
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            canvas: '#14121D',
+            surface: '#1F1C2E',
+            elevated: '#2A263D',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* Full-page override untuk menyembunyikan elemen bawaan Blogger jika disematkan di widget */
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      background-color: #14121D !important;
+      color: #FFFFFF;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+    }
+
+    #sihibah-app-root {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background-color: #14121D;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #14121D;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(168, 85, 247, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(168, 85, 247, 0.6);
+    }
+
+    /* Glassmorphism Utilities */
+    .glass-card {
+      background: rgba(31, 28, 46, 0.72);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.45), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-card-hover {
+      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .glass-card-hover:hover {
+      transform: translateY(-4px);
+      border-color: rgba(168, 85, 247, 0.45);
+      box-shadow: 0 24px 48px -12px rgba(99, 102, 241, 0.22), inset 0 1px 0 0 rgba(255, 255, 255, 0.16);
+    }
+
+    .glass-pill {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .print-only {
+      display: none;
+    }
+
+    /* Print Styles untuk Cetak Laporan & Daftar Arsip */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 12mm;
+      }
+      html, body {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+      }
+      #sihibah-app-root {
+        position: static !important;
+        background: #FFFFFF !important;
+        color: #000000 !important;
+        overflow: visible !important;
+        height: auto !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-area-container {
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+      .glass-card {
+        background: #FFFFFF !important;
+        border: 1px solid #94A3B8 !important;
+        box-shadow: none !important;
+        color: #000000 !important;
+        border-radius: 6px !important;
+      }
+      .text-white, .text-gray-200, .text-gray-300, .text-gray-400, .text-purple-300, .text-amber-300, .text-emerald-300 {
+        color: #0F172A !important;
+      }
+      table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        font-size: 11px !important;
+      }
+      th {
+        background-color: #F1F5F9 !important;
+        color: #0F172A !important;
+        font-weight: 700 !important;
+        border: 1px solid #64748B !important;
+        padding: 6px 8px !important;
+      }
+      td {
+        border: 1px solid #64748B !important;
+        padding: 6px 8px !important;
+        color: #0F172A !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Root Container Full-Page -->
+  <div id="sihibah-app-root" class="relative min-h-screen text-white selection:bg-purple-500 selection:text-white">
+    <!-- Ambient Background Glows -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden z-0 no-print">
+      <div class="absolute -top-32 -left-24 w-96 h-96 rounded-full bg-indigo-600/20 blur-[120px]"></div>
+      <div class="absolute top-1/3 -right-32 w-[28rem] h-[28rem] rounded-full bg-purple-600/20 blur-[130px]"></div>
+      <div class="absolute -bottom-32 left-1/3 w-96 h-96 rounded-full bg-amber-500/10 blur-[120px]"></div>
+    </div>
+
+    <!-- Main Mount Point -->
+    <div id="app" class="relative z-10 min-h-screen flex flex-col"></div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-5 right-5 z-[100000] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none no-print"></div>
+
+    <!-- Modal Container -->
+    <div id="modal-container" class="fixed inset-0 z-[99999] hidden items-center justify-center p-4 bg-black/70 backdrop-blur-md no-print"></div>
+  </div>
+
+  <!-- Application Script Module -->
+  <script type="module">
+    // KONFIGURASI APLIKASI
+    const IS_PREVIEW = false; // Ubah menjadi false SAAT DEPLOY / PUBLISH agar terhubung murni ke Firebase tanpa data dummy
+
+    // PASTE FIREBASE CONFIG ANDA DI SINI
+    const firebaseConfig = {
+        apiKey: "AIzaSyAJ5rEq1FnnJtybyR0zVArLWyTPGYeTT5w",
+  authDomain: "kesra2027-e483e.firebaseapp.com",
+  projectId: "kesra2027-e483e",
+  storageBucket: "kesra2027-e483e.firebasestorage.app",
+  messagingSenderId: "656561233875",
+  appId: "1:656561233875:web:4f2cf416c70d602aa71926"
+    };
+
+    // Firebase SDK Imports (v10.12.2 Modular)
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDocs,
+      addDoc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      query,
+      where,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. INISIALISASI FIREBASE & KONSTANTA MASTER
+    // =========================================================================
+    let app = null;
+    let auth = null;
+    let db = null;
+
+    if (!IS_PREVIEW) {
+      app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+    }
+
+    const KATEGORI_LIST = [
+      {
+        id: 'Masjid',
+        label: 'Masjid',
+        subtitle: 'Masjid Agung, Masjid Jami & Musholla',
+        icon: 'landmark',
+        iconColor: 'text-emerald-400',
+        badgeBg: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        accent: 'from-emerald-500/20 via-transparent to-transparent'
+      },
+      {
+        id: 'Organisasi Keagamaan',
+        label: 'Organisasi Keagamaan',
+        subtitle: 'Ormas, Yayasan & Majelis Taklim',
+        icon: 'users',
+        iconColor: 'text-purple-400',
+        badgeBg: 'bg-purple-500/15 text-purple-300 border-purple-500/30',
+        accent: 'from-purple-500/20 via-transparent to-transparent'
+      },
+      {
+        id: 'TPQ',
+        label: 'TPQ',
+        subtitle: 'Taman Pendidikan Al-Qur\'an & Madin',
+        icon: 'book-open',
+        iconColor: 'text-amber-400',
+        badgeBg: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        accent: 'from-amber-500/20 via-transparent to-transparent'
+      },
+      {
+        id: 'Gereja',
+        label: 'Gereja',
+        subtitle: 'Gereja Kristen & Gereja Katolik',
+        icon: 'church',
+        iconColor: 'text-sky-400',
+        badgeBg: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+        accent: 'from-sky-500/20 via-transparent to-transparent'
+      },
+      {
+        id: 'Pura',
+        label: 'Pura',
+        subtitle: 'Pura Kahyangan & Tempat Ibadah Hindu',
+        icon: 'flame',
+        iconColor: 'text-rose-400',
+        badgeBg: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+        accent: 'from-rose-500/20 via-transparent to-transparent'
+      }
+    ];
+
+    // =========================================================================
+    // 2. STATE APLIKASI & DATA DUMMY (HANYA AKTIF SAAT IS_PREVIEW === true)
+    // =========================================================================
+    const state = {
+      currentUser: null,
+      loginTab: 'admin',
+      activeMenu: 'dashboard',
+      searchQuery: '',
+      selectedYear: 'Semua',
+      selectedKategori: 'Semua',
+      loading: false,
+      pendingProposalFile: null,
+      arsipHibah: [],
+      usersList: [],
+      pengaturanInstansi: {
+        nama_instansi: 'Bagian Kesejahteraan Rakyat',
+        sub_unit: 'Sub Bagian Bina Mental Spiritual & Keagamaan',
+        nama_pejabat: 'Drs. H. Ahmad Fauzi, M.Si',
+        nip_pejabat: '19750817 200003 1 004'
+      }
+    };
+
+    if (IS_PREVIEW) {
+      state.arsipHibah = [
+        {
+          id: 'prev-1',
+          id_arsip: 'HBH-2026-001',
+          tahun_anggaran: '2026',
+          kategori: 'Masjid',
+          nama_lembaga: 'Masjid Agung Al-Ikhlas',
+          alamat: 'Jl. Poros Kendari - Unaaha No. 12',
+          nama_pimpinan: 'H. Abdullah (0812-4500-1122)',
+          nomor_sk: '188.45/102/KPTS/2026',
+          nomor_nphd: '900/01/NPHD/2026',
+          nominal_bantuan: 75000000,
+          peruntukan: 'Rehabilitasi Atap dan Tempat Wudhu Masjid',
+          link_dokumen: {
+            proposal: 'https://drive.google.com',
+            proposal_filename: 'Proposal_Masjid_Al_Ikhlas_2026.pdf',
+            is_chunked: false
+          },
+          catatan: 'Berkas proposal fisik dan digital telah diverifikasi.'
+        },
+        {
+          id: 'prev-2',
+          id_arsip: 'HBH-2026-002',
+          tahun_anggaran: '2026',
+          kategori: 'TPQ',
+          nama_lembaga: 'TPQ Nurul Huda',
+          alamat: 'Kel. Arombu Kec. Unaaha',
+          nama_pimpinan: 'Ust. Rahman (0852-9988-7766)',
+          nomor_sk: '188.45/115/KPTS/2026',
+          nomor_nphd: '900/02/NPHD/2026',
+          nominal_bantuan: 25000000,
+          peruntukan: 'Pengadaan Sarana Belajar Mengajar Al-Qur\'an',
+          link_dokumen: {
+            proposal: '',
+            proposal_filename: '',
+            is_chunked: false
+          },
+          catatan: ''
+        }
+      ];
+
+      state.usersList = [
+        {
+          id: 'prev-u-1',
+          nama_lengkap: 'Operator Bidang Keagamaan',
+          username: 'pengurus_masjid',
+          password: 'user123',
+          role: 'user',
+          akses_kategori: 'Semua',
+          is_active: true
+        }
+      ];
+    }
+
+    // =========================================================================
+    // 3. HELPER UTILITIES & TOAST / MODAL
+    // =========================================================================
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatRupiah(num) {
+      return 'Rp ' + (Number(num) || 0).toLocaleString('id-ID');
+    }
+
+    function formatTanggalIndo() {
+      return new Date().toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+    }
+
+    function getKategoriMeta(katId) {
+      return KATEGORI_LIST.find(k => k.id === katId) || KATEGORI_LIST[0];
+    }
+
+    function getProposalBadge(item) {
+      const hasProp = Boolean(item?.link_dokumen?.proposal || item?.link_dokumen?.is_chunked);
+      if (hasProp) {
+        return `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Proposal Ada</span>`;
+      }
+      return `<span class="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-white/10 text-gray-400 border border-white/10">Tanpa File</span>`;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const colors = {
+        success: 'bg-emerald-950/90 border-emerald-500/40 text-emerald-200',
+        error: 'bg-rose-950/90 border-rose-500/40 text-rose-200',
+        info: 'bg-[#1F1C2E]/95 border-purple-500/40 text-purple-100'
+      };
+      const icons = {
+        success: 'check-circle-2',
+        error: 'alert-circle',
+        info: 'info'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto flex items-start gap-3 p-3.5 rounded-2xl border backdrop-blur-xl shadow-2xl text-xs transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.innerHTML = `
+        <i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0 mt-0.5"></i>
+        <p class="leading-relaxed font-medium">${escapeHtml(message)}</p>
+      `;
+      container.appendChild(toast);
+      if (window.lucide) window.lucide.createIcons();
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 4200);
+    }
+
+    function openModal(htmlContent) {
+      const modal = document.getElementById('modal-container');
+      if (!modal) return;
+      modal.innerHTML = htmlContent;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    window.closeModal = function () {
+      const modal = document.getElementById('modal-container');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      modal.innerHTML = '';
+    };
+
+    window.triggerPrintView = function (targetMenu = null) {
+      if (targetMenu && state.activeMenu !== targetMenu) {
+        state.activeMenu = targetMenu;
+        render();
+      }
+      setTimeout(() => window.print(), 250);
+    };
+
+    // =========================================================================
+    // 4. AUTO-CHUNKING FILE PROPOSAL (HINGGA 20 MB DI FIRESTORE)
+    // =========================================================================
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error('Gagal membaca berkas dari perangkat.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function saveChunkedFileToFirestore(arsipDocId, dataUrl) {
+      const chunksCol = collection(db, 'arsip_hibah', arsipDocId, 'chunks');
+      const oldChunks = await getDocs(chunksCol);
+      for (const d of oldChunks.docs) {
+        await deleteDoc(d.ref);
+      }
+
+      const chunkSize = 700000; // ~700 KB per dokumen chunk (aman di bawah limit 1 MB Firestore)
+      const totalChunks = Math.ceil(dataUrl.length / chunkSize);
+      for (let i = 0; i < totalChunks; i++) {
+        const slice = dataUrl.slice(i * chunkSize, (i + 1) * chunkSize);
+        await setDoc(doc(chunksCol, `part_${String(i).padStart(4, '0')}`), {
+          index: i,
+          data: slice
+        });
+      }
+    }
+
+    window.downloadProposalFile = async function (arsipId) {
+      const item = state.arsipHibah.find(a => a.id === arsipId);
+      if (!item) return;
+      const dok = item.link_dokumen || {};
+
+      if (dok.proposal && !dok.is_chunked) {
+        if (dok.proposal.startsWith('data:')) {
+          const a = document.createElement('a');
+          a.href = dok.proposal;
+          a.download = dok.proposal_filename || 'Proposal_Hibah.pdf';
+          a.click();
+        } else {
+          window.open(dok.proposal, '_blank', 'noopener,noreferrer');
+        }
+        return;
+      }
+
+      if (dok.is_chunked && !IS_PREVIEW) {
+        try {
+          showToast('Mengunduh & menyusun berkas proposal...', 'info');
+          const chunksSnap = await getDocs(collection(db, 'arsip_hibah', arsipId, 'chunks'));
+          if (chunksSnap.empty) {
+            showToast('Berkas proposal tidak ditemukan di database.', 'error');
+            return;
+          }
+          const parts = chunksSnap.docs
+            .map(d => d.data())
+            .sort((a, b) => a.index - b.index)
+            .map(p => p.data);
+          const fullDataUrl = parts.join('');
+          const a = document.createElement('a');
+          a.href = fullDataUrl;
+          a.download = dok.proposal_filename || `Proposal_${item.id_arsip}.pdf`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          showToast('Berkas proposal berhasil diunduh.', 'success');
+        } catch (err) {
+          showToast('Gagal mengunduh berkas: ' + err.message, 'error');
+        }
+      }
+    };
+
+    // =========================================================================
+    // 5. FILTERING & COMPUTED DATA
+    // =========================================================================
+    function getAccessibleArsip() {
+      const userKat = state.currentUser?.akses_kategori;
+      if (state.currentUser?.role === 'admin' || !userKat || userKat === 'Semua') {
+        return state.arsipHibah;
+      }
+      return state.arsipHibah.filter(a => a.kategori === userKat);
+    }
+
+    function getFilteredArsip() {
+      const base = getAccessibleArsip();
+      const q = state.searchQuery.trim().toLowerCase();
+
+      return base.filter(item => {
+        const matchYear = state.selectedYear === 'Semua' || String(item.tahun_anggaran) === String(state.selectedYear);
+        const matchKat = state.selectedKategori === 'Semua' || item.kategori === state.selectedKategori;
+        const matchQuery = !q ||
+          (item.nama_lembaga || '').toLowerCase().includes(q) ||
+          (item.id_arsip || '').toLowerCase().includes(q) ||
+          (item.nomor_sk || '').toLowerCase().includes(q) ||
+          (item.nomor_nphd || '').toLowerCase().includes(q) ||
+          (item.nama_pimpinan || '').toLowerCase().includes(q) ||
+          (item.alamat || '').toLowerCase().includes(q) ||
+          (item.kategori || '').toLowerCase().includes(q);
+        return matchYear && matchKat && matchQuery;
+      });
+    }
+
+    function getAvailableYears() {
+      const years = new Set(['2026', '2025']);
+      state.arsipHibah.forEach(a => {
+        if (a.tahun_anggaran) years.add(String(a.tahun_anggaran));
+      });
+      return Array.from(years).sort((a, b) => b.localeCompare(a));
+    }
+
+    // =========================================================================
+    // 6. HYBRID AUTHENTICATION (ADMIN FIREBASE AUTH & USER FIRESTORE)
+    // =========================================================================
+    let unsubArsip = null;
+    let unsubUsers = null;
+
+    function startRealtimeSync() {
+      if (IS_PREVIEW) return;
+      state.loading = true;
+      render();
+
+      if (unsubArsip) unsubArsip();
+      unsubArsip = onSnapshot(collection(db, 'arsip_hibah'), (snapshot) => {
+        const list = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        list.sort((a, b) => (b.created_at?.seconds || 0) - (a.created_at?.seconds || 0));
+        state.arsipHibah = list;
+        state.loading = false;
+        render();
+      }, (err) => {
+        state.loading = false;
+        showToast('Gagal memuat data arsip: ' + err.message, 'error');
+        render();
+      });
+
+      if (state.currentUser?.role === 'admin') {
+        if (unsubUsers) unsubUsers();
+        unsubUsers = onSnapshot(collection(db, 'users'), (snapshot) => {
+          state.usersList = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+          render();
+        });
+      }
+
+      getDocs(collection(db, 'pengaturan_instansi')).then((snap) => {
+        const utama = snap.docs.find(d => d.id === 'profil_utama');
+        if (utama) {
+          state.pengaturanInstansi = { ...state.pengaturanInstansi, ...utama.data() };
+          render();
+        }
+      }).catch(() => {});
+    }
+
+    window.switchLoginTab = function (tab) {
+      state.loginTab = tab;
+      render();
+    };
+
+    window.handleAdminLogin = async function (e) {
+      e.preventDefault();
+      const email = e.target.email.value.trim();
+      const password = e.target.password.value;
+
+      if (IS_PREVIEW) {
+        if (email === 'admin@hibah.go.id' && password === 'admin123') {
+          state.currentUser = {
+            role: 'admin',
+            nama_lengkap: 'Administrator Instansi',
+            email: email,
+            akses_kategori: 'Semua'
+          };
+          showToast('Berhasil masuk sebagai Admin (Mode Preview).', 'success');
+          render();
+        } else {
+          showToast('Email atau password demo Admin tidak sesuai.', 'error');
+        }
+        return;
+      }
+
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+        state.currentUser = {
+          role: 'admin',
+          nama_lengkap: cred.user.displayName || 'Administrator Instansi',
+          email: cred.user.email,
+          akses_kategori: 'Semua'
+        };
+        showToast('Selamat datang kembali, Administrator!', 'success');
+        startRealtimeSync();
+      } catch (err) {
+        showToast('Login Admin gagal: ' + err.message, 'error');
+      }
+    };
+
+    window.handleUserLogin = async function (e) {
+      e.preventDefault();
+      const username = e.target.username.value.trim();
+      const password = e.target.password.value;
+
+      if (IS_PREVIEW) {
+        const found = state.usersList.find(u => u.username === username && u.password === password);
+        if (found) {
+          if (found.is_active === false) {
+            showToast('Akun Anda sedang dinonaktifkan oleh Admin.', 'error');
+            return;
+          }
+          state.currentUser = { ...found, role: 'user' };
+          showToast(`Selamat datang, ${found.nama_lengkap} (Mode Preview).`, 'success');
+          render();
+        } else {
+          showToast('Username atau password Operator demo salah.', 'error');
+        }
+        return;
+      }
+
+      try {
+        const q = query(collection(db, 'users'), where('username', '==', username));
+        const snap = await getDocs(q);
+        const matchedDoc = snap.docs.find(d => d.data().password === password);
+
+        if (!matchedDoc) {
+          showToast('Username atau password tidak terdaftar di sistem.', 'error');
+          return;
+        }
+
+        const userData = matchedDoc.data();
+        if (userData.is_active === false) {
+          showToast('Akun Anda berstatus nonaktif. Hubungi Administrator.', 'error');
+          return;
+        }
+
+        state.currentUser = {
+          id: matchedDoc.id,
+          ...userData,
+          role: 'user'
+        };
+        showToast(`Selamat datang, ${userData.nama_lengkap}!`, 'success');
+        startRealtimeSync();
+      } catch (err) {
+        showToast('Gagal memvalidasi akun: ' + err.message, 'error');
+      }
+    };
+
+    window.handleLogout = async function () {
+      if (unsubArsip) unsubArsip();
+      if (unsubUsers) unsubUsers();
+      if (!IS_PREVIEW && auth?.currentUser) {
+        await signOut(auth).catch(() => {});
+      }
+      state.currentUser = null;
+      state.activeMenu = 'dashboard';
+      showToast('Anda telah keluar dari aplikasi.', 'info');
+      render();
+    };
+
+    if (!IS_PREVIEW && auth) {
+      onAuthStateChanged(auth, (firebaseUser) => {
+        if (firebaseUser && !state.currentUser) {
+          state.currentUser = {
+            role: 'admin',
+            nama_lengkap: firebaseUser.displayName || 'Administrator Instansi',
+            email: firebaseUser.email,
+            akses_kategori: 'Semua'
+          };
+          startRealtimeSync();
+        }
+      });
+    }
+
+    // =========================================================================
+    // 7. PWA SERVICE WORKER VIA BLOB
+    // =========================================================================
+    if ('serviceWorker' in navigator) {
+      const swCode = `
+        self.addEventListener('install', (e) => self.skipWaiting());
+        self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+        self.addEventListener('fetch', (e) => {});
+      `;
+      const blob = new Blob([swCode], { type: 'application/javascript' });
+      navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+    }
+
+    // =========================================================================
+    // 9. CRUD ARSIP BANTUAN HIBAH (DENGAN UPLOAD PROPOSAL HINGGA 20 MB)
+    // =========================================================================
+    window.handleProposalFileChange = function (inputEl) {
+      const statusEl = document.getElementById('proposal-file-status');
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) {
+        state.pendingProposalFile = null;
+        if (statusEl) statusEl.innerHTML = 'Belum ada file baru dipilih';
+        return;
+      }
+
+      const maxBytes = 20 * 1024 * 1024;
+      if (file.size > maxBytes) {
+        inputEl.value = '';
+        state.pendingProposalFile = null;
+        if (statusEl) {
+          statusEl.innerHTML = `<span class="text-rose-400 font-semibold">Ukuran file (${(file.size / (1024 * 1024)).toFixed(2)} MB) melebihi batas maksimal 20 MB!</span>`;
+        }
+        showToast('Ukuran file proposal maksimal 20 MB.', 'error');
+        return;
+      }
+
+      state.pendingProposalFile = file;
+      const sizeText = file.size >= 1024 * 1024
+        ? `${(file.size / (1024 * 1024)).toFixed(2)} MB`
+        : `${(file.size / 1024).toFixed(1)} KB`;
+      if (statusEl) {
+        statusEl.innerHTML = `File siap disimpan: <span class="text-amber-300 font-semibold">${escapeHtml(file.name)}</span> (${sizeText})`;
+      }
+    };
+
+    window.openArsipFormModal = function (arsipId = null) {
+      const existing = arsipId ? state.arsipHibah.find(a => a.id === arsipId) : null;
+      state.pendingProposalFile = null;
+
+      const userKat = state.currentUser?.akses_kategori;
+      const allowedKats = (state.currentUser?.role === 'admin' || !userKat || userKat === 'Semua')
+        ? KATEGORI_LIST
+        : KATEGORI_LIST.filter(k => k.id === userKat);
+
+      const defaultIdArsip = existing?.id_arsip || `HBH-${new Date().getFullYear()}-${String(state.arsipHibah.length + 1).padStart(3, '0')}`;
+      const existingFileName = existing?.link_dokumen?.proposal_filename || '';
+      const existingUrl = (existing?.link_dokumen?.proposal && !existing.link_dokumen.proposal.startsWith('data:'))
+        ? existing.link_dokumen.proposal
+        : '';
+
+      openModal(`
+        <div class="glass-card w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-3xl p-6 sm:p-8 border border-white/15 relative">
+          <div class="flex items-center justify-between pb-4 mb-6 border-b border-white/10">
+            <div>
+              <span class="text-[11px] font-semibold uppercase tracking-[0.18em] text-purple-300">Formulir Kearsipan</span>
+              <h3 class="text-xl font-bold text-white mt-0.5">${existing ? 'Edit Data Arsip Bantuan Hibah' : 'Input Arsip Bantuan Hibah Baru'}</h3>
+            </div>
+            <button type="button" onclick="closeModal()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-gray-300">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <form onsubmit="saveArsipHibah(event, '${existing ? existing.id : ''}')" class="space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-gray-300 mb-1.5">Nomor Register Arsip *</label>
+                <input type="text" name="id_arsip" required value="${escapeHtml(defaultIdArsip)}"
+                  class="w-full px-4 py-2.5 rounded-xl bg-[#2A263D] border border-white/15 text-sm text-white focus:outline-none focus:border-purple-400" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-gray-300 mb-1.5">Tahun Anggaran *</label>
+                <input type="number" name="tahun_anggaran" required value="${escapeHtml(existing?.tahun_anggaran || '2026')}"
+                  class="w-full px-4 py-2.5 rounded-xl bg-[#2A263D] border border-white/15 text-sm text-white focus:outline-none focus:border-purple-400" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-gray-300 mb-1.5">Kategori Lembaga *</label>
+                <select name="kategori" required
+                  class="w-full px-4 py-2.5 rounded-xl bg-[#2A263D] border border-white/15 text-sm text-white focus:outline-none focus:border-purple-400">
+                  ${allowedKats.map(k => `<option value="${k.id}" ${existing?.kategori === k.id ? 'selected' : ''}>${k.label}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-gray-300 mb-1.5">Nama Masjid / Lembaga / Tempat Ibadah *</label>
+                <input type="text" name="nama_lembaga" required placeholder="Contoh: Masjid Agung Al-Ikhlas" value="${escapeHtml(existing?.nama_lembaga || '')}"
+                  class="w-full px-4 py-2.5 rounded-xl bg-[#2A263D] border border-white/15 text-sm text-white focus:outline-none focus:border-purple-400" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-gray-300 mb-1.5">Nama Pimpinan / Ketua & No. HP *</label>
+                <input type="text" name="nama_pimpinan" required placeholder="Contoh: H. Abdullah (0812xxxx)" value="${escapeHtml(existing?.nama_pimpinan || '')}"
+                  class="w-full px-4 py-2.5 rounded-xl bg-[#2A263D] border border-white/15 text-sm text-white focus:outline-none focus:border-purple-400" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-gray-300 mb-1.5">Alamat Lengkap Lembaga *</label>
+              <input type="text" name="alamat" required placeholder="Jalan, Desa/Kelurahan, Kecamatan, Kabupaten" value="${escapeHtml(existing?.alamat || '')}"
+                class="w-full px-4 py-2.5 rounded-xl bg-[#2A263D] border border-white/15 text-sm text-white focus:outline-none focus:border-purple-400" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-gray-300 mb-1.5">Nomor SK Penetapan *</label>
+                <input type="text" name="nomor_sk" required placeholder="188.45/xxx/KPTS/2026" value="${escapeHtml(existing?.nomor_sk || '')}"
+                  class="w-full px-4 py-2.5 rounded-xl bg-[#2A263D] border border-white/15 text-sm text-white focus:outline-none focus:border-purple-400" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-gray-300 mb-1.5">Nomor NPHD</label>
+                <input type="text" name="nomor_nphd" placeholder="900/xxx/NPHD/2026" value="${escapeHtml(existing?.nomor_nphd || '')}"
+                  class="w-full px-4 py-2.5 rounded-xl bg-[#2A263D] border border-white/15 text-sm text-white focus:outline-none focus:border-purple-400" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-gray-300 mb-1.5">Nominal Bantuan (Rp) *</label>
+                <input type="number" name="nominal_bantuan" required min="0" placeholder="50000000" value="${escapeHtml(existing?.nominal_bantuan || '')}"
+                  class="w-full px-4 py-2.5 rounded-xl bg-[#2A263D] border border-white/15 text-sm text-white focus:outline-none focus:border-purple-400" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-gray-300 mb-1.5">Peruntukan Penggunaan Dana *</label>
+              <input type="text" name="peruntukan" required placeholder="Rehabilitasi bangunan / Sarana ibadah" value="${escapeHtml(existing?.peruntukan || '')}"
+                class="w-full px-4 py-2.5 rounded-xl bg-[#2A263D] border border-white/15 text-sm text-white focus:outline-none focus:border-purple-400" />
+            </div>
+
+            <!-- Dokumen Proposal (Cukup Inputan Proposal) -->
+            <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10 space-y-3">
+              <div class="flex items-center justify-between flex-wrap gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-purple-300 flex items-center gap-1.5">
+                  <i data-lucide="file-text" class="w-4 h-4"></i> Dokumen Proposal Bantuan Hibah
+                </span>
+                <span class="text-[11px] text-gray-400">PDF / DOC / DOCX / JPG / PNG (Maks. 20 MB)</span>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-[#191626] border border-dashed border-purple-400/35 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <p class="text-xs font-semibold text-white">Unggah File Proposal</p>
+                    <p id="proposal-file-status" class="text-[11px] text-gray-400 mt-0.5">
+                      ${existingFileName ? `File tersimpan: <span class="text-emerald-300 font-medium">${escapeHtml(existingFileName)}</span>` : 'Pilih berkas proposal dari perangkat Anda (maksimal 20 MB)'}
+                    </p>
+                  </div>
+                  <label class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold cursor-pointer transition shrink-0">
+                    <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                    <span>Pilih File Proposal</span>
+                    <input type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onchange="handleProposalFileChange(this)" class="hidden" />
+                  </label>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] text-gray-400 mb-1">Atau Tautan URL Proposal / Google Drive</label>
+                  <input type="url" name="proposal_url" placeholder="https://drive.google.com/..." value="${escapeHtml(existingUrl)}"
+                    class="w-full px-3.5 py-2 rounded-xl bg-[#2A263D] border border-white/10 text-xs text-white focus:outline-none focus:border-purple-400" />
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-gray-300 mb-1.5">Catatan / Keterangan Tambahan</label>
+              <textarea name="catatan" rows="2" placeholder="Catatan kondisi berkas fisik atau keterangan tambahan..."
+                class="w-full px-4 py-2.5 rounded-xl bg-[#2A263D] border border-white/15 text-sm text-white focus:outline-none focus:border-purple-400">${escapeHtml(existing?.catatan || '')}</textarea>
+            </div>
+
+            <div class="flex items-center justify-end gap-3 pt-3 border-t border-white/10">
+              <button type="button" onclick="closeModal()" class="px-5 py-2.5 rounded-full text-xs font-semibold text-gray-300 hover:bg-white/10 transition">
+                Batal
+              </button>
+              <button type="submit" id="btn-submit-arsip" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-white text-[#14121D] text-xs font-bold hover:bg-gray-100 transition shadow-lg">
+                <span>${existing ? 'Simpan Perubahan' : 'Simpan Arsip Hibah'}</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </form>
+        </div>
+      `);
+    };
+
+    window.saveArsipHibah = async function (e, existingId) {
+      e.preventDefault();
+      const form = e.target;
+      const btn = document.getElementById('btn-submit-arsip');
+      const existing = existingId ? state.arsipHibah.find(a => a.id === existingId) : null;
+
+      try {
+        if (btn) {
+          btn.disabled = true;
+          btn.innerHTML = '<span>Menyimpan Arsip & Proposal...</span>';
+        }
+
+        let proposalUrl = form.proposal_url.value.trim();
+        let proposalFilename = existing?.link_dokumen?.proposal_filename || '';
+        let isChunked = existing?.link_dokumen?.is_chunked || false;
+        let pendingDataUrl = null;
+
+        if (state.pendingProposalFile) {
+          pendingDataUrl = await fileToDataUrl(state.pendingProposalFile);
+          proposalFilename = state.pendingProposalFile.name;
+          if (IS_PREVIEW) {
+            proposalUrl = pendingDataUrl;
+            isChunked = false;
+          } else {
+            proposalUrl = '';
+            isChunked = true;
+          }
+        } else if (proposalUrl) {
+          isChunked = false;
+          if (!proposalFilename) proposalFilename = 'Tautan_Proposal_Eksternal';
+        } else if (existing?.link_dokumen?.proposal) {
+          proposalUrl = existing.link_dokumen.proposal;
+        }
+
+        const payload = {
+          id_arsip: form.id_arsip.value.trim(),
+          tahun_anggaran: form.tahun_anggaran.value.trim(),
+          kategori: form.kategori.value,
+          nama_lembaga: form.nama_lembaga.value.trim(),
+          nama_pimpinan: form.nama_pimpinan.value.trim(),
+          alamat: form.alamat.value.trim(),
+          nomor_sk: form.nomor_sk.value.trim(),
+          nomor_nphd: form.nomor_nphd.value.trim(),
+          nominal_bantuan: Number(form.nominal_bantuan.value) || 0,
+          peruntukan: form.peruntukan.value.trim(),
+          link_dokumen: {
+            proposal: proposalUrl,
+            proposal_filename: proposalFilename,
+            is_chunked: isChunked
+          },
+          catatan: form.catatan.value.trim()
+        };
+
+        if (IS_PREVIEW) {
+          if (existingId) {
+            const idx = state.arsipHibah.findIndex(a => a.id === existingId);
+            if (idx !== -1) state.arsipHibah[idx] = { ...state.arsipHibah[idx], ...payload };
+            showToast('Arsip hibah berhasil diperbarui (Mode Preview).', 'success');
+          } else {
+            state.arsipHibah.unshift({ id: 'prev-' + Date.now(), ...payload });
+            showToast('Arsip hibah baru berhasil disimpan (Mode Preview).', 'success');
+          }
+          state.selectedKategori = 'Semua';
+          state.selectedYear = 'Semua';
+          closeModal();
+          render();
+          return;
+        }
+
+        // Mode Produksi (Firebase Firestore + Auto-Chunking 20 MB)
+        let savedDocId = existingId;
+        if (existingId) {
+          await updateDoc(doc(db, 'arsip_hibah', existingId), {
+            ...payload,
+            updated_at: serverTimestamp()
+          });
+        } else {
+          const docRef = await addDoc(collection(db, 'arsip_hibah'), {
+            ...payload,
+            created_at: serverTimestamp(),
+            updated_at: serverTimestamp()
+          });
+          savedDocId = docRef.id;
+        }
+
+        if (pendingDataUrl && savedDocId) {
+          await saveChunkedFileToFirestore(savedDocId, pendingDataUrl);
+        }
+
+        const optimisticItem = {
+          id: savedDocId,
+          ...payload,
+          created_at: { seconds: Math.floor(Date.now() / 1000) }
+        };
+        const idx = state.arsipHibah.findIndex(a => a.id === savedDocId);
+        if (idx !== -1) {
+          state.arsipHibah[idx] = optimisticItem;
+        } else {
+          state.arsipHibah.unshift(optimisticItem);
+        }
+
+        state.selectedKategori = 'Semua';
+        state.selectedYear = 'Semua';
+        showToast(existingId ? 'Data arsip hibah berhasil diperbarui.' : 'Data arsip hibah & proposal berhasil disimpan!', 'success');
+        closeModal();
+        render();
+      } catch (err) {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = `<span>${existing ? 'Simpan Perubahan' : 'Simpan Arsip Hibah'}</span><i data-lucide="arrow-right" class="w-4 h-4"></i>`;
+          if (window.lucide) window.lucide.createIcons();
+        }
+        const msg = err.code === 'permission-denied'
+          ? 'Izin Firestore ditolak (Missing permissions). Pastikan Firestore Rules sudah di-Publish di Firebase Console.'
+          : 'Gagal menyimpan arsip: ' + err.message;
+        showToast(msg, 'error');
+      }
+    };
+
+    window.viewArsipDetailModal = function (arsipId) {
+      const item = state.arsipHibah.find(a => a.id === arsipId);
+      if (!item) return;
+      const katMeta = getKategoriMeta(item.kategori);
+      const dok = item.link_dokumen || {};
+      const hasProposal = Boolean(dok.proposal || dok.is_chunked);
+
+      openModal(`
+        <div class="glass-card w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl p-6 sm:p-8 border border-white/15">
+          <div class="flex items-start justify-between gap-4 pb-5 mb-6 border-b border-white/10">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap mb-2">
+                <span class="px-3 py-1 rounded-full text-xs font-semibold border ${katMeta.badgeBg}">${escapeHtml(item.kategori)}</span>
+                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-gray-200">TA ${escapeHtml(item.tahun_anggaran)}</span>
+                ${getProposalBadge(item)}
+              </div>
+              <h3 class="text-2xl font-bold text-white">${escapeHtml(item.nama_lembaga)}</h3>
+              <p class="text-xs text-gray-400 mt-1">Kode Arsip: <span class="text-purple-300 font-semibold">${escapeHtml(item.id_arsip)}</span></p>
+            </div>
+            <button type="button" onclick="closeModal()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-gray-300 shrink-0">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+            <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
+              <p class="text-[11px] uppercase tracking-wider text-gray-400">Nominal Bantuan Hibah</p>
+              <p class="text-xl font-extrabold text-amber-400 mt-1">${formatRupiah(item.nominal_bantuan)}</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
+              <p class="text-[11px] uppercase tracking-wider text-gray-400">Pimpinan / Penanggung Jawab</p>
+              <p class="text-sm font-semibold text-white mt-1">${escapeHtml(item.nama_pimpinan)}</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
+              <p class="text-[11px] uppercase tracking-wider text-gray-400">Nomor SK Penetapan</p>
+              <p class="text-sm font-semibold text-white mt-1">${escapeHtml(item.nomor_sk || '-')}</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
+              <p class="text-[11px] uppercase tracking-wider text-gray-400">Nomor NPHD</p>
+              <p class="text-sm font-semibold text-white mt-1">${escapeHtml(item.nomor_nphd || '-')}</p>
+            </div>
+          </div>
+
+          <div class="space-y-4 mb-6">
+            <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
+              <p class="text-[11px] uppercase tracking-wider text-gray-400">Alamat Lengkap</p>
+              <p class="text-sm text-gray-200 mt-1">${escapeHtml(item.alamat)}</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
+              <p class="text-[11px] uppercase tracking-wider text-gray-400">Peruntukan Bantuan</p>
+              <p class="text-sm text-gray-200 mt-1">${escapeHtml(item.peruntukan)}</p>
+            </div>
+            ${item.catatan ? `
+              <div class="p-4 rounded-2xl bg-purple-500/10 border border-purple-500/20">
+                <p class="text-[11px] uppercase tracking-wider text-purple-300">Catatan Tambahan</p>
+                <p class="text-sm text-gray-200 mt-1">${escapeHtml(item.catatan)}</p>
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Berkas Proposal -->
+          <div class="mb-6">
+            <p class="text-xs font-bold uppercase tracking-wider text-purple-300 mb-3">Berkas Proposal Bantuan Hibah</p>
+            <div class="flex items-center justify-between gap-3 p-4 rounded-2xl bg-[#191626] border border-white/10">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-300 shrink-0">
+                  <i data-lucide="file-text" class="w-5 h-5"></i>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-white truncate">${escapeHtml(dok.proposal_filename || 'Dokumen Proposal Bantuan Hibah')}</p>
+                  <p class="text-[11px] text-gray-400 mt-0.5">${hasProposal ? 'Berkas digital tersedia untuk diunduh / dibuka' : 'Belum ada file proposal terlampir'}</p>
+                </div>
+              </div>
+              ${hasProposal ? `
+                <button type="button" onclick="downloadProposalFile('${item.id}')" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white text-[#14121D] text-xs font-bold hover:bg-gray-200 transition shrink-0">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  <span>Unduh / Buka</span>
+                </button>
+              ` : `<span class="text-xs text-gray-500 shrink-0">Kosong</span>`}
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 pt-4 border-t border-white/10">
+            <button type="button" onclick="confirmDeleteArsip('${item.id}')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-semibold transition">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              <span>Hapus Arsip</span>
+            </button>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="closeModal(); openArsipFormModal('${item.id}')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-[#14121D] text-xs font-bold hover:bg-gray-100 transition">
+                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                <span>Edit Data</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `);
+    };
+
+    window.confirmDeleteArsip = function (arsipId) {
+      const item = state.arsipHibah.find(a => a.id === arsipId);
+      if (!item) return;
+
+      openModal(`
+        <div class="glass-card w-full max-w-md rounded-3xl p-6 border border-rose-500/30 text-center">
+          <div class="w-14 h-14 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center mx-auto mb-4">
+            <i data-lucide="alert-triangle" class="w-7 h-7"></i>
+          </div>
+          <h4 class="text-lg font-bold text-white">Hapus Arsip Hibah?</h4>
+          <p class="text-xs text-gray-300 mt-2 leading-relaxed">
+            Anda akan menghapus data arsip <strong class="text-white">${escapeHtml(item.nama_lembaga)}</strong> (${escapeHtml(item.id_arsip)}). Tindakan ini tidak dapat dibatalkan.
+          </p>
+          <div class="flex items-center justify-center gap-3 mt-6">
+            <button type="button" onclick="closeModal()" class="px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-semibold text-white">
+              Batal
+            </button>
+            <button type="button" onclick="executeDeleteArsip('${item.id}')" class="px-5 py-2.5 rounded-full bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white shadow-lg">
+              Ya, Hapus Permanen
+            </button>
+          </div>
+        </div>
+      `);
+    };
+
+    window.executeDeleteArsip = async function (arsipId) {
+      try {
+        if (IS_PREVIEW) {
+          state.arsipHibah = state.arsipHibah.filter(a => a.id !== arsipId);
+          showToast('Arsip berhasil dihapus (Mode Preview).', 'success');
+          closeModal();
+          render();
+          return;
+        }
+
+        const chunksSnap = await getDocs(collection(db, 'arsip_hibah', arsipId, 'chunks'));
+        for (const cDoc of chunksSnap.docs) {
+          await deleteDoc(cDoc.ref);
+        }
+
+        await deleteDoc(doc(db, 'arsip_hibah', arsipId));
+        state.arsipHibah = state.arsipHibah.filter(a => a.id !== arsipId);
+        showToast('Data arsip dan berkas proposal berhasil dihapus permanen.', 'success');
+        closeModal();
+        render();
+      } catch (err) {
+        showToast('Gagal menghapus arsip: ' + err.message, 'error');
+      }
+    };
+
+    // =========================================================================
+    // 10. CRUD AKUN USER / PENGURUS (KHUSUS ADMIN)
+    // =========================================================================
+    window.openUserFormModal = function (userId = null) {
+      const existing = userId ? state.usersList.find(u => u.id === userId) : null;
+      openModal(`
+        <div class="glass-card w-full max-w-lg rounded-3xl p-6 sm:p-8 border border-white/15">
+          <div class="flex items-center justify-between pb-4 mb-5 border-b border-white/10">
+            <div>
+              <span class="text-[11px] font-semibold uppercase tracking-[0.18em] text-purple-300">Manajemen Akses</span>
+              <h3 class="text-lg font-bold text-white mt-0.5">${existing ? 'Edit Akun User / Pengurus' : 'Tambah Akun User Baru'}</h3>
+            </div>
+            <button type="button" onclick="closeModal()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-gray-300">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <form onsubmit="saveUserAccount(event, '${existing ? existing.id : ''}')" class="space-y-4">
+            <div>
+              <label class="block text-xs font-medium text-gray-300 mb-1.5">Nama Lengkap Petugas / Pengurus *</label>
+              <input type="text" name="nama_lengkap" required placeholder="Contoh: Siti Asni / Operator Bidang" value="${escapeHtml(existing?.nama_lengkap || '')}"
+                class="w-full px-4 py-2.5 rounded-xl bg-[#2A263D] border border-white/15 text-sm text-white focus:outline-none focus:border-purple-400" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-gray-300 mb-1.5">Username Login *</label>
+                <input type="text" name="username" required placeholder="operator_hibah" value="${escapeHtml(existing?.username || '')}"
+                  class="w-full px-4 py-2.5 rounded-xl bg-[#2A263D] border border-white/15 text-sm text-white focus:outline-none focus:border-purple-400" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-gray-300 mb-1.5">Password Login *</label>
+                <input type="text" name="password" required placeholder="Minimal 6 karakter" value="${escapeHtml(existing?.password || '')}"
+                  class="w-full px-4 py-2.5 rounded-xl bg-[#2A263D] border border-white/15 text-sm text-white focus:outline-none focus:border-purple-400" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-gray-300 mb-1.5">Hak Akses Kategori</label>
+                <select name="akses_kategori"
+                  class="w-full px-4 py-2.5 rounded-xl bg-[#2A263D] border border-white/15 text-sm text-white focus:outline-none focus:border-purple-400">
+                  <option value="Semua" ${existing?.akses_kategori === 'Semua' ? 'selected' : ''}>Semua Kategori (5 Lembaga)</option>
+                  ${KATEGORI_LIST.map(k => `<option value="${k.id}" ${existing?.akses_kategori === k.id ? 'selected' : ''}>Khusus ${k.label}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-gray-300 mb-1.5">Status Akun</label>
+                <select name="is_active"
+                  class="w-full px-4 py-2.5 rounded-xl bg-[#2A263D] border border-white/15 text-sm text-white focus:outline-none focus:border-purple-400">
+                  <option value="true" ${existing?.is_active !== false ? 'selected' : ''}>Aktif</option>
+                  <option value="false" ${existing?.is_active === false ? 'selected' : ''}>Nonaktif</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-3 pt-4 border-t border-white/10">
+              <button type="button" onclick="closeModal()" class="px-5 py-2.5 rounded-full text-xs font-semibold text-gray-300 hover:bg-white/10 transition">
+                Batal
+              </button>
+              <button type="submit" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-white text-[#14121D] text-xs font-bold hover:bg-gray-100 transition shadow-lg">
+                <span>${existing ? 'Simpan Perubahan' : 'Buat Akun User'}</span>
+                <i data-lucide="check" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </form>
+        </div>
+      `);
+    };
+
+    window.saveUserAccount = async function (e, existingId) {
+      e.preventDefault();
+      const form = e.target;
+      const payload = {
+        nama_lengkap: form.nama_lengkap.value.trim(),
+        username: form.username.value.trim(),
+        password: form.password.value.trim(),
+        role: 'user',
+        akses_kategori: form.akses_kategori.value,
+        is_active: form.is_active.value === 'true'
+      };
+
+      if (IS_PREVIEW) {
+        if (existingId) {
+          const idx = state.usersList.findIndex(u => u.id === existingId);
+          if (idx !== -1) state.usersList[idx] = { ...state.usersList[idx], ...payload };
+          showToast('Akun user berhasil diperbarui (Mode Preview).', 'success');
+        } else {
+          state.usersList.push({ id: 'prev-u-' + Date.now(), ...payload });
+          showToast('Akun user baru berhasil ditambahkan (Mode Preview).', 'success');
+        }
+        closeModal();
+        render();
+        return;
+      }
+
+      try {
+        if (existingId) {
+          await updateDoc(doc(db, 'users', existingId), payload);
+          showToast('Data akun user berhasil diperbarui.', 'success');
+        } else {
+          await addDoc(collection(db, 'users'), {
+            ...payload,
+            created_at: serverTimestamp()
+          });
+          showToast('Akun user baru berhasil dibuat di Firestore.', 'success');
+        }
+        closeModal();
+      } catch (err) {
+        showToast('Gagal menyimpan akun user: ' + err.message, 'error');
+      }
+    };
+
+    window.deleteUserAccount = async function (userId) {
+      if (IS_PREVIEW) {
+        state.usersList = state.usersList.filter(u => u.id !== userId);
+        showToast('Akun user dihapus (Mode Preview).', 'success');
+        render();
+        return;
+      }
+      try {
+        await deleteDoc(doc(db, 'users', userId));
+        showToast('Akun user berhasil dihapus.', 'success');
+      } catch (err) {
+        showToast('Gagal menghapus akun: ' + err.message, 'error');
+      }
+    };
+
+    // =========================================================================
+    // 11. PENGATURAN INSTANSI & PROFIL
+    // =========================================================================
+    window.savePengaturanInstansi = async function (e) {
+      e.preventDefault();
+      const form = e.target;
+      const payload = {
+        nama_instansi: form.nama_instansi.value.trim(),
+        sub_unit: form.sub_unit.value.trim(),
+        nama_pejabat: form.nama_pejabat.value.trim(),
+        nip_pejabat: form.nip_pejabat.value.trim()
+      };
+
+      if (IS_PREVIEW) {
+        state.pengaturanInstansi = payload;
+        showToast('Pengaturan instansi disimpan (Mode Preview).', 'success');
+        render();
+        return;
+      }
+
+      try {
+        await setDoc(doc(db, 'pengaturan_instansi', 'profil_utama'), payload, { merge: true });
+        state.pengaturanInstansi = payload;
+        showToast('Pengaturan kop instansi berhasil disimpan!', 'success');
+        render();
+      } catch (err) {
+        showToast('Gagal menyimpan pengaturan: ' + err.message, 'error');
+      }
+    };
+
+    // =========================================================================
+    // 12. NAVIGATION & FILTER ACTIONS
+    // =========================================================================
+    window.setActiveMenu = function (menu) {
+      state.activeMenu = menu;
+      render();
+      const root = document.getElementById('sihibah-app-root');
+      if (root) root.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.setSearchQuery = function (val) {
+      state.searchQuery = val;
+      render();
+      const searchInput = document.getElementById('global-search-input');
+      if (searchInput) {
+        searchInput.focus();
+        searchInput.setSelectionRange(val.length, val.length);
+      }
+    };
+
+    window.setSelectedYear = function (val) {
+      state.selectedYear = val;
+      render();
+    };
+
+    window.setSelectedKategori = function (val) {
+      state.selectedKategori = val;
+      render();
+    };
+
+    window.filterByKategoriAndGo = function (katId) {
+      state.selectedKategori = katId;
+      state.activeMenu = 'arsip';
+      render();
+    };
+
+    // =========================================================================
+    // 13. UI VIEWS RENDERERS (LOGIN, DASHBOARD, DATA ARSIP, LAPORAN, USERS, PROFIL)
+    // =========================================================================
+    function renderLoginView() {
+      const isAdminTab = state.loginTab === 'admin';
+      return `
+        <div class="min-h-screen flex items-center justify-center p-4 sm:p-6">
+          <div class="w-full max-w-md space-y-6">
+            ${IS_PREVIEW ? `
+              <div class="p-3.5 rounded-2xl bg-amber-500/15 border border-amber-500/35 text-amber-200 text-xs flex items-start gap-2.5">
+                <i data-lucide="sparkles" class="w-4 h-4 shrink-0 mt-0.5 text-amber-400"></i>
+                <div>
+                  <p class="font-bold text-amber-300">Mode Uji Coba (IS_PREVIEW = true)</p>
+                  <p class="mt-0.5 opacity-90">Admin Demo: <strong>admin@hibah.go.id</strong> / <strong>admin123</strong></p>
+                  <p class="opacity-90">User Demo: <strong>pengurus_masjid</strong> / <strong>user123</strong></p>
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="glass-card rounded-3xl p-7 sm:p-9 border border-white/15">
+              <div class="flex items-center gap-3 mb-6">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-purple-500/30">
+                  <i data-lucide="archive" class="w-6 h-6 text-white"></i>
+                </div>
+                <div>
+                  <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-purple-300">Sistem Kearsipan Digital</span>
+                  <h1 class="text-2xl font-extrabold text-white tracking-tight">SI-HIBAH</h1>
+                </div>
+              </div>
+
+              <p class="text-xs text-gray-300 leading-relaxed mb-6">
+                Arsip Terpadu Bantuan Hibah untuk <strong class="text-white">Masjid, Organisasi Keagamaan, TPQ, Gereja, dan Pura</strong>.
+              </p>
+
+              <!-- Hybrid Login Switcher -->
+              <div class="grid grid-cols-2 gap-1.5 p-1.5 rounded-full bg-[#14121D] border border-white/10 mb-6">
+                <button type="button" onclick="switchLoginTab('admin')"
+                  class="py-2 px-4 rounded-full text-xs font-bold transition ${isAdminTab ? 'bg-white text-[#14121D] shadow' : 'text-gray-400 hover:text-white'}">
+                  Admin Instansi
+                </button>
+                <button type="button" onclick="switchLoginTab('user')"
+                  class="py-2 px-4 rounded-full text-xs font-bold transition ${!isAdminTab ? 'bg-white text-[#14121D] shadow' : 'text-gray-400 hover:text-white'}">
+                  Operator / Pengurus
+                </button>
+              </div>
+
+              ${isAdminTab ? `
+                <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                  <div>
+                    <label class="block text-xs font-medium text-gray-300 mb-1.5">Email Administrator</label>
+                    <input type="email" name="email" required placeholder="admin@instansi.go.id"
+                      value="${IS_PREVIEW ? 'admin@hibah.go.id' : ''}"
+                      class="w-full px-4 py-3 rounded-2xl bg-[#2A263D]/80 border border-white/15 text-sm text-white focus:outline-none focus:border-purple-400" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-gray-300 mb-1.5">Kata Sandi</label>
+                    <input type="password" name="password" required placeholder="••••••••"
+                      value="${IS_PREVIEW ? 'admin123' : ''}"
+                      class="w-full px-4 py-3 rounded-2xl bg-[#2A263D]/80 border border-white/15 text-sm text-white focus:outline-none focus:border-purple-400" />
+                  </div>
+                  <button type="submit" class="w-full py-3.5 px-6 rounded-full bg-white text-[#14121D] text-xs font-extrabold hover:bg-gray-100 transition flex items-center justify-center gap-2 shadow-xl mt-2">
+                    <span>Masuk sebagai Admin</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                  </button>
+                </form>
+              ` : `
+                <form onsubmit="handleUserLogin(event)" class="space-y-4">
+                  <div>
+                    <label class="block text-xs font-medium text-gray-300 mb-1.5">Username / ID Operator</label>
+                    <input type="text" name="username" required placeholder="Masukkan username akun"
+                      value="${IS_PREVIEW ? 'pengurus_masjid' : ''}"
+                      class="w-full px-4 py-3 rounded-2xl bg-[#2A263D]/80 border border-white/15 text-sm text-white focus:outline-none focus:border-purple-400" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-gray-300 mb-1.5">Password Akun</label>
+                    <input type="password" name="password" required placeholder="••••••••"
+                      value="${IS_PREVIEW ? 'user123' : ''}"
+                      class="w-full px-4 py-3 rounded-2xl bg-[#2A263D]/80 border border-white/15 text-sm text-white focus:outline-none focus:border-purple-400" />
+                  </div>
+                  <button type="submit" class="w-full py-3.5 px-6 rounded-full bg-white text-[#14121D] text-xs font-extrabold hover:bg-gray-100 transition flex items-center justify-center gap-2 shadow-xl mt-2">
+                    <span>Masuk sebagai Operator</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                  </button>
+                </form>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPrintHeader(judulDokumen, subJudul = '') {
+      const inst = state.pengaturanInstansi;
+      return `
+        <div class="print-only mb-5 pb-3 border-b-2 border-slate-800 text-center">
+          <h2 class="text-base font-extrabold uppercase tracking-wide text-slate-900">${escapeHtml(inst.nama_instansi)}</h2>
+          <p class="text-xs font-semibold text-slate-700">${escapeHtml(inst.sub_unit)}</p>
+          <h1 class="text-lg font-bold uppercase mt-2 text-slate-900">${escapeHtml(judulDokumen)}</h1>
+          ${subJudul ? `<p class="text-xs text-slate-600 mt-0.5">${escapeHtml(subJudul)}</p>` : ''}
+        </div>
+      `;
+    }
+
+    function renderPrintSignature() {
+      const inst = state.pengaturanInstansi;
+      return `
+        <div class="print-only mt-8 flex justify-end">
+          <div class="text-center text-xs text-slate-900 w-64">
+            <p>Dicetak pada: ${formatTanggalIndo()}</p>
+            <p class="font-semibold mt-1">Mengetahui,</p>
+            <p class="font-semibold">${escapeHtml(inst.nama_instansi)}</p>
+            <div class="h-16"></div>
+            <p class="font-bold underline">${escapeHtml(inst.nama_pejabat)}</p>
+            <p>NIP. ${escapeHtml(inst.nip_pejabat)}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDashboardView() {
+      const accessible = getAccessibleArsip();
+      const filtered = getFilteredArsip();
+      const years = getAvailableYears();
+
+      const totalPenerima = filtered.length;
+      const totalNominal = filtered.reduce((acc, item) => acc + (Number(item.nominal_bantuan) || 0), 0);
+      const totalDenganProposal = filtered.filter(item => Boolean(item.link_dokumen?.proposal || item.link_dokumen?.is_chunked)).length;
+      const totalKategoriAktif = new Set(filtered.map(item => item.kategori)).size;
+
+      return `
+        <div class="space-y-8">
+          <!-- Hero Header & CTA -->
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-purple-300/90">Sistem Informasi Kearsipan</span>
+              <h1 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight mt-1 leading-tight">
+                Arsip Bantuan <span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-300 via-indigo-200 to-amber-300">Hibah Keagamaan</span>
+              </h1>
+              <p class="text-xs sm:text-sm text-gray-300 mt-2 max-w-2xl">
+                Pengelolaan terpusat dokumen proposal, SK penetapan, dan NPHD bantuan hibah lembaga keagamaan.
+              </p>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <button type="button" onclick="openArsipFormModal()"
+                class="inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-white text-[#14121D] text-xs font-extrabold hover:bg-gray-100 transition shadow-xl shadow-purple-500/10">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Input Arsip Baru</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Floating Dual-Pill Search & Year Filter Bar -->
+          <div class="glass-pill rounded-full p-1.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-3xl">
+            <div class="flex items-center gap-3 px-4 py-2 flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-gray-400 shrink-0"></i>
+              <input id="global-search-input" type="text" value="${escapeHtml(state.searchQuery)}"
+                oninput="setSearchQuery(this.value)"
+                placeholder="Cari nama masjid, TPQ, gereja, pura, atau nomor SK..."
+                class="w-full bg-transparent text-xs sm:text-sm text-white placeholder-gray-400 focus:outline-none" />
+            </div>
+            <div class="flex items-center gap-2 px-1">
+              <select onchange="setSelectedYear(this.value)"
+                class="w-full sm:w-auto px-5 py-2.5 rounded-full bg-[#14121D] text-white text-xs font-bold border border-white/15 focus:outline-none cursor-pointer">
+                <option value="Semua" ${state.selectedYear === 'Semua' ? 'selected' : ''}>Semua Tahun</option>
+                ${years.map(y => `<option value="${y}" ${state.selectedYear === y ? 'selected' : ''}>TA ${y}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <!-- Horizontal Glass Strip Statistics (Tanpa SP2D & Tanpa LPJ/Verifikasi) -->
+          <div class="glass-card rounded-2xl p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/10">
+            <div class="flex items-center gap-4 py-3 sm:py-1 sm:px-4 first:sm:pl-1">
+              <div class="w-11 h-11 rounded-2xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-300 shrink-0">
+                <i data-lucide="building-2" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <p class="text-2xl font-extrabold text-white">${totalPenerima}</p>
+                <p class="text-xs text-gray-400">Total Lembaga Penerima</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-4 py-3 sm:py-1 sm:px-4">
+              <div class="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-300 shrink-0">
+                <i data-lucide="wallet" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <p class="text-xl font-extrabold text-white">${formatRupiah(totalNominal)}</p>
+                <p class="text-xs text-gray-400">Total Nilai Hibah</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-4 py-3 sm:py-1 sm:px-4">
+              <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-300 shrink-0">
+                <i data-lucide="file-check-2" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <p class="text-2xl font-extrabold text-white">${totalDenganProposal}</p>
+                <p class="text-xs text-gray-400">Arsip dengan Proposal</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-4 py-3 sm:py-1 sm:px-4">
+              <div class="w-11 h-11 rounded-2xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-300 shrink-0">
+                <i data-lucide="layers" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <p class="text-2xl font-extrabold text-white">${totalKategoriAktif} / 5</p>
+                <p class="text-xs text-gray-400">Kategori Terdata</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5 Kategori Bento Cards -->
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-[0.18em] text-purple-300">Klasifikasi Arsip</span>
+                <h2 class="text-lg font-bold text-white mt-0.5">Kategori Penerima Bantuan</h2>
+              </div>
+              <button type="button" onclick="setActiveMenu('arsip')" class="text-xs font-semibold text-purple-300 hover:text-white inline-flex items-center gap-1">
+                <span>Lihat Semua Arsip</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+              ${KATEGORI_LIST.map(kat => {
+                const katItems = accessible.filter(a => a.kategori === kat.id && (state.selectedYear === 'Semua' || String(a.tahun_anggaran) === String(state.selectedYear)));
+                const katTotal = katItems.reduce((s, i) => s + (Number(i.nominal_bantuan) || 0), 0);
+                return `
+                  <div onclick="filterByKategoriAndGo('${kat.id}')"
+                    class="glass-card glass-card-hover cursor-pointer rounded-2xl p-5 flex flex-col justify-between relative overflow-hidden group">
+                    <div class="absolute inset-0 bg-gradient-to-br ${kat.accent} opacity-70 pointer-events-none"></div>
+                    <div class="relative z-10">
+                      <div class="w-11 h-11 rounded-2xl bg-white/[0.07] border border-white/15 flex items-center justify-center ${kat.iconColor} mb-4">
+                        <i data-lucide="${kat.icon}" class="w-5 h-5"></i>
+                      </div>
+                      <h3 class="text-base font-bold text-white">${kat.label}</h3>
+                      <p class="text-[11px] text-gray-400 mt-1 line-clamp-2">${kat.subtitle}</p>
+                    </div>
+
+                    <div class="relative z-10 mt-6 pt-3 border-t border-white/10 flex items-end justify-between">
+                      <div>
+                        <p class="text-lg font-extrabold text-white">${katItems.length} <span class="text-xs font-normal text-gray-400">Arsip</span></p>
+                        <p class="text-[11px] text-gray-400 mt-0.5">${formatRupiah(katTotal)}</p>
+                      </div>
+                      <span class="w-8 h-8 rounded-full border border-white/20 flex items-center justify-center text-white group-hover:bg-white group-hover:text-[#14121D] transition">
+                        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                      </span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Arsip Terbaru -->
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-[0.18em] text-purple-300">Pembaruan Terkini</span>
+                <h2 class="text-lg font-bold text-white mt-0.5">Arsip Bantuan Hibah Terbaru</h2>
+              </div>
+              <button type="button" onclick="triggerPrintView('arsip')" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white transition">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                <span>Cetak Daftar Arsip</span>
+              </button>
+            </div>
+
+            ${filtered.length === 0 ? `
+              <div class="glass-card rounded-2xl p-10 text-center">
+                <div class="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto text-gray-400 mb-3">
+                  <i data-lucide="folder-open" class="w-6 h-6"></i>
+                </div>
+                <p class="text-sm font-semibold text-white">Belum ada data arsip hibah</p>
+                <p class="text-xs text-gray-400 mt-1">Klik tombol "Input Arsip Baru" untuk menambahkan dokumen arsip pertama.</p>
+              </div>
+            ` : `
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${filtered.slice(0, 6).map(item => {
+                  const katMeta = getKategoriMeta(item.kategori);
+                  return `
+                    <div onclick="viewArsipDetailModal('${item.id}')" class="glass-card glass-card-hover cursor-pointer rounded-2xl p-5 flex flex-col justify-between">
+                      <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                          <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold border ${katMeta.badgeBg}">${escapeHtml(item.kategori)}</span>
+                          <span class="text-[11px] font-semibold text-gray-400">TA ${escapeHtml(item.tahun_anggaran)}</span>
+                        </div>
+                        <h3 class="text-base font-bold text-white line-clamp-1">${escapeHtml(item.nama_lembaga)}</h3>
+                        <p class="text-xs text-gray-400 mt-1 line-clamp-1">${escapeHtml(item.alamat)}</p>
+                        <p class="text-xs text-gray-300 mt-2 line-clamp-2">${escapeHtml(item.peruntukan)}</p>
+                      </div>
+                      <div class="mt-5 pt-3 border-t border-white/10 flex items-center justify-between gap-2">
+                        <div>
+                          <p class="text-xs font-extrabold text-amber-300">${formatRupiah(item.nominal_bantuan)}</p>
+                          <p class="text-[10px] text-gray-400">SK: ${escapeHtml(item.nomor_sk || '-')}</p>
+                        </div>
+                        ${getProposalBadge(item)}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDataArsipView() {
+      const filtered = getFilteredArsip();
+      const years = getAvailableYears();
+      const totalNominal = filtered.reduce((sum, item) => sum + (Number(item.nominal_bantuan) || 0), 0);
+
+      return `
+        <div class="space-y-6 print-area-container">
+          ${renderPrintHeader(
+            'Daftar Arsip Penerima Bantuan Hibah Keagamaan',
+            `Kategori: ${state.selectedKategori} | Tahun Anggaran: ${state.selectedYear}`
+          )}
+
+          <!-- Header & Action Buttons -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-[0.18em] text-purple-300">Database Kearsipan</span>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-white mt-0.5">Daftar Arsip Bantuan Hibah</h1>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button type="button" onclick="triggerPrintView()"
+                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-white transition">
+                <i data-lucide="printer" class="w-4 h-4"></i>
+                <span>Cetak Daftar Arsip</span>
+              </button>
+              <button type="button" onclick="openArsipFormModal()"
+                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-[#14121D] text-xs font-extrabold hover:bg-gray-100 transition shadow-lg">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Input Arsip Baru</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Filter Bar -->
+          <div class="glass-card rounded-2xl p-4 flex flex-col lg:flex-row items-stretch lg:items-center gap-3 no-print">
+            <div class="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-[#14121D] border border-white/10 flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-gray-400"></i>
+              <input id="global-search-input" type="text" value="${escapeHtml(state.searchQuery)}"
+                oninput="setSearchQuery(this.value)"
+                placeholder="Cari lembaga, nomor SK, kode arsip, pimpinan, atau alamat..."
+                class="w-full bg-transparent text-xs text-white placeholder-gray-400 focus:outline-none" />
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <select onchange="setSelectedKategori(this.value)"
+                class="px-4 py-2 rounded-xl bg-[#2A263D] border border-white/15 text-xs font-semibold text-white focus:outline-none">
+                <option value="Semua" ${state.selectedKategori === 'Semua' ? 'selected' : ''}>Semua Kategori</option>
+                ${KATEGORI_LIST.map(k => `<option value="${k.id}" ${state.selectedKategori === k.id ? 'selected' : ''}>${k.label}</option>`).join('')}
+              </select>
+
+              <select onchange="setSelectedYear(this.value)"
+                class="px-4 py-2 rounded-xl bg-[#2A263D] border border-white/15 text-xs font-semibold text-white focus:outline-none">
+                <option value="Semua" ${state.selectedYear === 'Semua' ? 'selected' : ''}>Semua Tahun</option>
+                ${years.map(y => `<option value="${y}" ${state.selectedYear === y ? 'selected' : ''}>TA ${y}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <!-- Table Arsip -->
+          <div class="glass-card rounded-2xl overflow-hidden">
+            ${filtered.length === 0 ? `
+              <div class="p-12 text-center">
+                <i data-lucide="folder-search" class="w-10 h-10 text-gray-400 mx-auto mb-3"></i>
+                <p class="text-sm font-bold text-white">Tidak ada arsip yang sesuai filter</p>
+                <p class="text-xs text-gray-400 mt-1">Ubah kata kunci pencarian atau tambahkan arsip bantuan hibah baru.</p>
+              </div>
+            ` : `
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-white/10 bg-white/[0.03] text-[11px] uppercase tracking-wider text-gray-400">
+                      <th class="py-3.5 px-4">No</th>
+                      <th class="py-3.5 px-4">Kode & TA</th>
+                      <th class="py-3.5 px-4">Kategori</th>
+                      <th class="py-3.5 px-4">Nama Lembaga & Alamat</th>
+                      <th class="py-3.5 px-4">Nomor SK & NPHD</th>
+                      <th class="py-3.5 px-4">Nominal Bantuan</th>
+                      <th class="py-3.5 px-4">Peruntukan</th>
+                      <th class="py-3.5 px-4 no-print">Proposal</th>
+                      <th class="py-3.5 px-4 text-right no-print">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-white/10 text-xs">
+                    ${filtered.map((item, index) => {
+                      const katMeta = getKategoriMeta(item.kategori);
+                      const hasProposal = Boolean(item.link_dokumen?.proposal || item.link_dokumen?.is_chunked);
+                      return `
+                        <tr class="hover:bg-white/[0.03] transition">
+                          <td class="py-3.5 px-4 font-semibold text-gray-400">${index + 1}</td>
+                          <td class="py-3.5 px-4">
+                            <p class="font-bold text-white">${escapeHtml(item.id_arsip)}</p>
+                            <p class="text-[11px] text-gray-400">TA ${escapeHtml(item.tahun_anggaran)}</p>
+                          </td>
+                          <td class="py-3.5 px-4">
+                            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold border ${katMeta.badgeBg}">${escapeHtml(item.kategori)}</span>
+                          </td>
+                          <td class="py-3.5 px-4 max-w-xs">
+                            <p class="font-bold text-white">${escapeHtml(item.nama_lembaga)}</p>
+                            <p class="text-[11px] text-gray-400 mt-0.5">${escapeHtml(item.alamat)}</p>
+                            <p class="text-[11px] text-purple-300 mt-0.5">${escapeHtml(item.nama_pimpinan)}</p>
+                          </td>
+                          <td class="py-3.5 px-4">
+                            <p class="text-white font-medium">SK: ${escapeHtml(item.nomor_sk || '-')}</p>
+                            <p class="text-[11px] text-gray-400 mt-0.5">NPHD: ${escapeHtml(item.nomor_nphd || '-')}</p>
+                          </td>
+                          <td class="py-3.5 px-4 font-extrabold text-amber-300 whitespace-nowrap">
+                            ${formatRupiah(item.nominal_bantuan)}
+                          </td>
+                          <td class="py-3.5 px-4 max-w-xs text-gray-300">
+                            ${escapeHtml(item.peruntukan)}
+                          </td>
+                          <td class="py-3.5 px-4 no-print">
+                            ${hasProposal ? `
+                              <button type="button" onclick="downloadProposalFile('${item.id}')"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold transition">
+                                <i data-lucide="download" class="w-3 h-3"></i>
+                                <span>Unduh</span>
+                              </button>
+                            ` : `<span class="text-[11px] text-gray-500">-</span>`}
+                          </td>
+                          <td class="py-3.5 px-4 text-right whitespace-nowrap no-print">
+                            <div class="inline-flex items-center gap-1.5">
+                              <button type="button" onclick="viewArsipDetailModal('${item.id}')" title="Detail Arsip"
+                                class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">
+                                <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                              </button>
+                              <button type="button" onclick="openArsipFormModal('${item.id}')" title="Edit Arsip"
+                                class="p-2 rounded-xl bg-purple-500/15 hover:bg-purple-500/30 text-purple-300 transition">
+                                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                              </button>
+                              <button type="button" onclick="confirmDeleteArsip('${item.id}')" title="Hapus Arsip"
+                                class="p-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 transition">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                  <tfoot>
+                    <tr class="border-t-2 border-white/15 bg-white/[0.04] font-bold text-xs">
+                      <td colspan="5" class="py-3.5 px-4 text-right text-gray-300 uppercase">Total (${filtered.length} Lembaga Penerima)</td>
+                      <td class="py-3.5 px-4 text-amber-300 font-extrabold whitespace-nowrap">${formatRupiah(totalNominal)}</td>
+                      <td colspan="3" class="py-3.5 px-4"></td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            `}
+          </div>
+
+          ${renderPrintSignature()}
+        </div>
+      `;
+    }
+
+    function renderLaporanView() {
+      const accessible = getAccessibleArsip();
+      const years = getAvailableYears();
+      const yearFiltered = accessible.filter(item => state.selectedYear === 'Semua' || String(item.tahun_anggaran) === String(state.selectedYear));
+
+      const rekapPerKategori = KATEGORI_LIST.map(kat => {
+        const items = yearFiltered.filter(a => a.kategori === kat.id);
+        const totalDana = items.reduce((s, i) => s + (Number(i.nominal_bantuan) || 0), 0);
+        const jumlahProposal = items.filter(i => Boolean(i.link_dokumen?.proposal || i.link_dokumen?.is_chunked)).length;
+        return {
+          ...kat,
+          jumlahLembaga: items.length,
+          jumlahProposal,
+          totalDana
+        };
+      });
+
+      const grandTotalLembaga = rekapPerKategori.reduce((s, r) => s + r.jumlahLembaga, 0);
+      const grandTotalProposal = rekapPerKategori.reduce((s, r) => s + r.jumlahProposal, 0);
+      const grandTotalDana = rekapPerKategori.reduce((s, r) => s + r.totalDana, 0);
+
+      return `
+        <div class="space-y-6 print-area-container">
+          ${renderPrintHeader(
+            'Laporan Rekapitulasi Arsip Bantuan Hibah Keagamaan',
+            `Periode Tahun Anggaran: ${state.selectedYear === 'Semua' ? 'Semua Tahun Anggaran' : 'TA ' + state.selectedYear}`
+          )}
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-[0.18em] text-purple-300">Pelaporan & Rekapitulasi</span>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-white mt-0.5">Rekapitulasi Bantuan Hibah</h1>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <select onchange="setSelectedYear(this.value)"
+                class="px-4 py-2.5 rounded-full bg-[#2A263D] border border-white/15 text-xs font-bold text-white focus:outline-none">
+                <option value="Semua" ${state.selectedYear === 'Semua' ? 'selected' : ''}>Semua Tahun Anggaran</option>
+                ${years.map(y => `<option value="${y}" ${state.selectedYear === y ? 'selected' : ''}>Tahun Anggaran ${y}</option>`).join('')}
+              </select>
+
+              <button type="button" onclick="triggerPrintView()"
+                class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-white text-[#14121D] text-xs font-extrabold hover:bg-gray-100 transition shadow-lg">
+                <i data-lucide="printer" class="w-4 h-4"></i>
+                <span>Cetak Laporan Rekapitulasi</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Tabel Rekapitulasi per Kategori -->
+          <div class="glass-card rounded-2xl overflow-hidden">
+            <div class="p-5 border-b border-white/10 flex items-center justify-between">
+              <h2 class="text-sm font-bold text-white">Ringkasan Penyaluran Berdasarkan Kategori Lembaga</h2>
+              <span class="text-xs text-gray-400">TA: ${escapeHtml(state.selectedYear)}</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-white/10 bg-white/[0.03] text-[11px] uppercase tracking-wider text-gray-400">
+                    <th class="py-3.5 px-5">No</th>
+                    <th class="py-3.5 px-5">Kategori Lembaga</th>
+                    <th class="py-3.5 px-5">Keterangan</th>
+                    <th class="py-3.5 px-5 text-center">Jumlah Penerima</th>
+                    <th class="py-3.5 px-5 text-center">Arsip Proposal Terlampir</th>
+                    <th class="py-3.5 px-5 text-right">Total Nominal Bantuan</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-white/10 text-xs">
+                  ${rekapPerKategori.map((row, idx) => `
+                    <tr class="hover:bg-white/[0.02]">
+                      <td class="py-4 px-5 font-semibold text-gray-400">${idx + 1}</td>
+                      <td class="py-4 px-5 font-bold text-white">${row.label}</td>
+                      <td class="py-4 px-5 text-gray-400">${row.subtitle}</td>
+                      <td class="py-4 px-5 text-center font-bold text-white">${row.jumlahLembaga} Lembaga</td>
+                      <td class="py-4 px-5 text-center font-semibold text-emerald-300">${row.jumlahProposal} Berkas</td>
+                      <td class="py-4 px-5 text-right font-extrabold text-amber-300">${formatRupiah(row.totalDana)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+                <tfoot>
+                  <tr class="border-t-2 border-white/15 bg-white/[0.05] text-xs font-extrabold">
+                    <td colspan="3" class="py-4 px-5 text-right uppercase text-gray-200">Total Keseluruhan</td>
+                    <td class="py-4 px-5 text-center text-white">${grandTotalLembaga} Lembaga</td>
+                    <td class="py-4 px-5 text-center text-emerald-300">${grandTotalProposal} Berkas</td>
+                    <td class="py-4 px-5 text-right text-amber-300 text-sm">${formatRupiah(grandTotalDana)}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- Lampiran Rincian Penerima pada Laporan Cetak -->
+          <div class="glass-card rounded-2xl overflow-hidden">
+            <div class="p-5 border-b border-white/10 flex items-center justify-between">
+              <h2 class="text-sm font-bold text-white">Rincian Lembaga Penerima Hibah (${yearFiltered.length} Data)</h2>
+              <button type="button" onclick="triggerPrintView('arsip')" class="no-print text-xs font-semibold text-purple-300 hover:text-white inline-flex items-center gap-1.5">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                <span>Buka Mode Cetak Daftar Rinci</span>
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-white/10 bg-white/[0.03] text-[11px] uppercase tracking-wider text-gray-400">
+                    <th class="py-3 px-4">No</th>
+                    <th class="py-3 px-4">Kategori</th>
+                    <th class="py-3 px-4">Nama Lembaga</th>
+                    <th class="py-3 px-4">Alamat</th>
+                    <th class="py-3 px-4">Nomor SK</th>
+                    <th class="py-3 px-4">Peruntukan</th>
+                    <th class="py-3 px-4 text-right">Nominal (Rp)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-white/10 text-xs">
+                  ${yearFiltered.length === 0 ? `
+                    <tr><td colspan="7" class="py-8 text-center text-gray-400">Belum ada data pada tahun anggaran terpilih.</td></tr>
+                  ` : yearFiltered.map((item, i) => `
+                    <tr>
+                      <td class="py-3 px-4 text-gray-400">${i + 1}</td>
+                      <td class="py-3 px-4 font-semibold text-white">${escapeHtml(item.kategori)}</td>
+                      <td class="py-3 px-4 font-bold text-white">${escapeHtml(item.nama_lembaga)}</td>
+                      <td class="py-3 px-4 text-gray-300">${escapeHtml(item.alamat)}</td>
+                      <td class="py-3 px-4 text-gray-300">${escapeHtml(item.nomor_sk || '-')}</td>
+                      <td class="py-3 px-4 text-gray-300">${escapeHtml(item.peruntukan)}</td>
+                      <td class="py-3 px-4 text-right font-bold text-amber-300">${formatRupiah(item.nominal_bantuan)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          ${renderPrintSignature()}
+        </div>
+      `;
+    }
+
+    function renderUsersManagementView() {
+      if (state.currentUser?.role !== 'admin') {
+        return `<div class="glass-card rounded-2xl p-8 text-center text-sm text-gray-300">Menu ini hanya dapat diakses oleh Administrator Instansi.</div>`;
+      }
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-[0.18em] text-purple-300">Kontrol Akses Hybrid</span>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-white mt-0.5">Manajemen Akun Operator / Pengurus</h1>
+              <p class="text-xs text-gray-400 mt-1">Akun ini digunakan oleh operator atau pengurus lembaga untuk masuk tanpa Firebase Auth.</p>
+            </div>
+            <button type="button" onclick="openUserFormModal()"
+              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-[#14121D] text-xs font-extrabold hover:bg-gray-100 transition shadow-lg self-start">
+              <i data-lucide="user-plus" class="w-4 h-4"></i>
+              <span>Tambah Akun User</span>
+            </button>
+          </div>
+
+          <div class="glass-card rounded-2xl overflow-hidden">
+            ${state.usersList.length === 0 ? `
+              <div class="p-10 text-center">
+                <p class="text-sm font-bold text-white">Belum ada akun operator/user terdaftar</p>
+                <p class="text-xs text-gray-400 mt-1">Klik tombol "Tambah Akun User" untuk membuat kredensial login operator.</p>
+              </div>
+            ` : `
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-white/10 bg-white/[0.03] text-[11px] uppercase tracking-wider text-gray-400">
+                      <th class="py-3.5 px-5">Nama Petugas / Pengurus</th>
+                      <th class="py-3.5 px-5">Username</th>
+                      <th class="py-3.5 px-5">Password</th>
+                      <th class="py-3.5 px-5">Hak Akses Kategori</th>
+                      <th class="py-3.5 px-5">Status</th>
+                      <th class="py-3.5 px-5 text-right">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-white/10 text-xs">
+                    ${state.usersList.map(u => `
+                      <tr class="hover:bg-white/[0.02]">
+                        <td class="py-3.5 px-5 font-bold text-white">${escapeHtml(u.nama_lengkap)}</td>
+                        <td class="py-3.5 px-5 font-mono text-purple-300">${escapeHtml(u.username)}</td>
+                        <td class="py-3.5 px-5 font-mono text-gray-300">${escapeHtml(u.password)}</td>
+                        <td class="py-3.5 px-5">
+                          <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/10 text-gray-200">${escapeHtml(u.akses_kategori || 'Semua')}</span>
+                        </td>
+                        <td class="py-3.5 px-5">
+                          ${u.is_active !== false
+                            ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300">Aktif</span>`
+                            : `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-300">Nonaktif</span>`}
+                        </td>
+                        <td class="py-3.5 px-5 text-right space-x-1.5">
+                          <button type="button" onclick="openUserFormModal('${u.id}')" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white">
+                            <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                          </button>
+                          <button type="button" onclick="deleteUserAccount('${u.id}')" class="p-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                          </button>
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderProfilView() {
+      const user = state.currentUser;
+      const inst = state.pengaturanInstansi;
+      const isAdmin = user?.role === 'admin';
+
+      return `
+        <div class="max-w-3xl space-y-6">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-[0.18em] text-purple-300">Identitas & Kop Laporan</span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-white mt-0.5">Profil Akun & Pengaturan Instansi</h1>
+          </div>
+
+          <!-- Kartu Profil Pengguna Aktif -->
+          <div class="glass-card rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-xl font-extrabold text-white shadow-lg">
+                ${escapeHtml((user?.nama_lengkap || 'U').charAt(0).toUpperCase())}
+              </div>
+              <div>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                  ${isAdmin ? 'Administrator Firebase Auth' : 'Operator / Pengurus'}
+                </span>
+                <h2 class="text-lg font-bold text-white mt-1">${escapeHtml(user?.nama_lengkap)}</h2>
+                <p class="text-xs text-gray-400">${escapeHtml(user?.email || user?.username || '-')} • Akses Kategori: <strong class="text-gray-200">${escapeHtml(user?.akses_kategori || 'Semua')}</strong></p>
+              </div>
+            </div>
+            <button type="button" onclick="handleLogout()" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold transition">
+              <i data-lucide="log-out" class="w-4 h-4"></i>
+              <span>Keluar Aplikasi</span>
+            </button>
+          </div>
+
+          <!-- Form Pengaturan Kop Instansi untuk Cetak Laporan -->
+          <div class="glass-card rounded-2xl p-6">
+            <h3 class="text-base font-bold text-white mb-1">Pengaturan Kop & Pejabat Penandatangan Laporan</h3>
+            <p class="text-xs text-gray-400 mb-5">Informasi ini akan otomatis tampil pada bagian atas dan tanda tangan saat mencetak Laporan Rekapitulasi maupun Daftar Arsip.</p>
+
+            <form onsubmit="savePengaturanInstansi(event)" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-medium text-gray-300 mb-1.5">Nama Instansi / Bagian</label>
+                  <input type="text" name="nama_instansi" required ${!isAdmin ? 'readonly' : ''} value="${escapeHtml(inst.nama_instansi)}"
+                    class="w-full px-4 py-2.5 rounded-xl bg-[#2A263D] border border-white/15 text-sm text-white focus:outline-none focus:border-purple-400" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-gray-300 mb-1.5">Sub Unit / Bidang</label>
+                  <input type="text" name="sub_unit" required ${!isAdmin ? 'readonly' : ''} value="${escapeHtml(inst.sub_unit)}"
+                    class="w-full px-4 py-2.5 rounded-xl bg-[#2A263D] border border-white/15 text-sm text-white focus:outline-none focus:border-purple-400" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-medium text-gray-300 mb-1.5">Nama Pejabat Penandatangan</label>
+                  <input type="text" name="nama_pejabat" required ${!isAdmin ? 'readonly' : ''} value="${escapeHtml(inst.nama_pejabat)}"
+                    class="w-full px-4 py-2.5 rounded-xl bg-[#2A263D] border border-white/15 text-sm text-white focus:outline-none focus:border-purple-400" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-gray-300 mb-1.5">NIP Pejabat</label>
+                  <input type="text" name="nip_pejabat" required ${!isAdmin ? 'readonly' : ''} value="${escapeHtml(inst.nip_pejabat)}"
+                    class="w-full px-4 py-2.5 rounded-xl bg-[#2A263D] border border-white/15 text-sm text-white focus:outline-none focus:border-purple-400" />
+                </div>
+              </div>
+              ${isAdmin ? `
+                <div class="pt-2 flex justify-end">
+                  <button type="submit" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-white text-[#14121D] text-xs font-extrabold hover:bg-gray-100 transition shadow-lg">
+                    <i data-lucide="save" class="w-4 h-4"></i>
+                    <span>Simpan Pengaturan Instansi</span>
+                  </button>
+                </div>
+              ` : ''}
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMainShell() {
+      const user = state.currentUser;
+      const isAdmin = user?.role === 'admin';
+
+      const navItems = [
+        { id: 'dashboard', label: 'Dashboard', icon: 'layout-grid' },
+        { id: 'arsip', label: 'Data Arsip', icon: 'folder-archive' },
+        { id: 'laporan', label: 'Laporan', icon: 'printer' },
+        ...(isAdmin ? [{ id: 'users', label: 'Akun User', icon: 'users' }] : []),
+        { id: 'profil', label: 'Profil', icon: 'settings' }
+      ];
+
+      let contentHtml = '';
+      if (state.loading) {
+        contentHtml = `
+          <div class="flex flex-col items-center justify-center py-24 text-center">
+            <div class="w-10 h-10 border-4 border-purple-500/30 border-t-purple-400 rounded-full animate-spin mb-4"></div>
+            <p class="text-xs font-semibold text-gray-300">Menghubungkan ke database Firestore...</p>
+          </div>
+        `;
+      } else if (state.activeMenu === 'dashboard') {
+        contentHtml = renderDashboardView();
+      } else if (state.activeMenu === 'arsip') {
+        contentHtml = renderDataArsipView();
+      } else if (state.activeMenu === 'laporan') {
+        contentHtml = renderLaporanView();
+      } else if (state.activeMenu === 'users') {
+        contentHtml = renderUsersManagementView();
+      } else {
+        contentHtml = renderProfilView();
+      }
+
+      return `
+        <div class="flex-1 flex min-h-screen">
+          <!-- Fixed Glass Sidebar (Desktop / Laptop) -->
+          <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-[#191626]/85 backdrop-blur-xl border-r border-white/10 p-5 justify-between z-30 no-print">
+            <div>
+              <div class="flex items-center gap-3 px-2 mb-8">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-purple-500/30">
+                  <i data-lucide="archive" class="w-5 h-5 text-white"></i>
+                </div>
+                <div>
+                  <h2 class="text-base font-extrabold text-white tracking-tight leading-none">SI-HIBAH</h2>
+                  <p class="text-[10px] font-semibold uppercase tracking-widest text-gray-400 mt-1">Arsip Keagamaan</p>
+                </div>
+              </div>
+
+              <nav class="space-y-1.5">
+                ${navItems.map(item => {
+                  const active = state.activeMenu === item.id;
+                  return `
+                    <button type="button" onclick="setActiveMenu('${item.id}')"
+                      class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-bold transition ${active
+                        ? 'bg-white text-[#14121D] shadow-lg'
+                        : 'text-gray-400 hover:text-white hover:bg-white/[0.06]'}">
+                      <i data-lucide="${item.icon}" class="w-4 h-4"></i>
+                      <span>${item.label}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </nav>
+            </div>
+
+            <div class="space-y-3 pt-4 border-t border-white/10">
+              <div class="flex items-center gap-3 px-2">
+                <div class="w-9 h-9 rounded-full bg-purple-500/20 border border-purple-400/30 flex items-center justify-center text-xs font-extrabold text-purple-200 shrink-0">
+                  ${escapeHtml((user?.nama_lengkap || 'A').charAt(0).toUpperCase())}
+                </div>
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-white truncate">${escapeHtml(user?.nama_lengkap)}</p>
+                  <p class="text-[10px] uppercase tracking-wider text-gray-400">${isAdmin ? 'Administrator' : 'Pengurus'}</p>
+                </div>
+              </div>
+              <button type="button" onclick="handleLogout()"
+                class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white/[0.06] hover:bg-rose-500/20 text-gray-300 hover:text-rose-200 border border-white/10 text-xs font-semibold transition">
+                <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                <span>Keluar</span>
+              </button>
+            </div>
+          </aside>
+
+          <!-- Main Content Area -->
+          <main class="flex-1 lg:pl-64 pb-28 lg:pb-10">
+            <div class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 print-area-container">
+              ${IS_PREVIEW ? `
+                <div class="mb-6 px-4 py-2.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-200 text-xs flex items-center justify-between gap-2 no-print">
+                  <span class="flex items-center gap-2">
+                    <i data-lucide="flask-conical" class="w-4 h-4 text-amber-400 shrink-0"></i>
+                    <span><strong>Mode Uji Coba Aktif</strong> — Data tersimpan sementara di memori. Ubah <code class="text-white">IS_PREVIEW = false</code> saat deploy.</span>
+                  </span>
+                </div>
+              ` : ''}
+
+              ${contentHtml}
+            </div>
+          </main>
+
+          <!-- Floating Glass Bottom Navigation Bar (Mobile / HP) -->
+          <nav class="lg:hidden fixed bottom-4 inset-x-4 z-40 rounded-full bg-[#1F1C2E]/90 backdrop-blur-xl border border-white/15 p-1.5 flex items-center justify-around shadow-2xl no-print">
+            ${navItems.map(item => {
+              const active = state.activeMenu === item.id;
+              return `
+                <button type="button" onclick="setActiveMenu('${item.id}')"
+                  class="flex flex-col items-center justify-center py-2 px-3 rounded-full text-[10px] font-bold transition ${active
+                    ? 'bg-white text-[#14121D] shadow'
+                    : 'text-gray-400 hover:text-white'}">
+                  <i data-lucide="${item.icon}" class="w-4 h-4 mb-0.5"></i>
+                  <span>${item.label}</span>
+                </button>
+              `;
+            }).join('')}
+          </nav>
+        </div>
+      `;
+    }
+
+    function render() {
+      const appEl = document.getElementById('app');
+      if (!appEl) return;
+      appEl.innerHTML = state.currentUser ? renderMainShell() : renderLoginView();
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    // Initial Render
+    render();
+  </script>
+</body>
+</html>
